@@ -182,13 +182,19 @@ def create_overlay(display_mri, predicted_mask):
 
     overlay = display_mri.copy()
 
+    # Resize predicted mask to match the original MRI dimensions
+    resized_mask = cv2.resize(
+        predicted_mask.astype(np.uint8),
+        (display_mri.shape[1], display_mri.shape[0]),
+        interpolation=cv2.INTER_NEAREST
+    )
+
     # Create red colour mask
     red_mask = np.zeros_like(overlay)
-
     red_mask[:, :, 0] = 255
 
     # Apply red overlay to predicted tumour pixels
-    tumour_region = predicted_mask == 1
+    tumour_region = resized_mask == 1
 
     overlay[tumour_region] = (
         0.5 * display_mri[tumour_region]
